@@ -29,6 +29,7 @@ import { CREW_POPOUT_ROUTE } from './lib/crewPopout'
 import AppPopoutFrame, { AppPopoutHardExit } from './pages/AppPopoutFrame'
 
 import ErrorBoundary from './components/ErrorBoundary'
+import DecisionTrayMount from './decisionCards/tray/DecisionTrayMount'
 import { KeptAppPagesProvider } from './components/KeptAppPages'
 import { Lightbox } from './components/MarkdownRenderer'
 const GoLinkPage = lazy(() => import('./guide/GoLinkPage'))
@@ -844,6 +845,10 @@ export default function App() {
           </MobileNavRailContext.Provider>
           </OffScreenOverlayScope>
         </main>
+        {/* The owner's waiting decision cards from every Bot (the decision_cards preview). */}
+        <div className="contents" {...hiddenChromeProps(contentCovered || relayActive !== null)}>
+          <DecisionTrayMount />
+        </div>
         </div>
         {/* App-wide docked terminal panel — renders beside <main> (right) or
             below it (bottom). The detached bar (popped-out state) always renders

@@ -13282,7 +13282,9 @@
         "kas_subagents_permissions": "Ein Sub-Agent führt ohne Zustimmung nur aus, was sein Chat ohne Zustimmung ausführt. Eine denyByDefault-Liste gilt weiter, auch wenn die Shell vorab erlaubt ist.",
         "chat_runtime_sharing_harness_desc": "An: Neue Chats auf diesem Harness teilen sich ein Hintergrundprogramm. Aus: Jeder Chat startet sein eigenes.",
         "conductor_worker_guidance": "Worker-Anleitungen für Conductor-Chats",
-        "conductor_worker_guidance_desc": "Ein Conductor-Chat kann einer Art Worker Notizen aus einer Datei in {{global}} oder {{project}} im Workspace mitgeben und fügt conductor.md-Regeln für den Conductor hinzu. Du wählst die Dateien pro Chat. Dateien fügen nur Notizen hinzu; sie können einem Worker keine neuen Tools oder Zugriffe geben."
+        "conductor_worker_guidance_desc": "Ein Conductor-Chat kann einer Art Worker Notizen aus einer Datei in {{global}} oder {{project}} im Workspace mitgeben und fügt conductor.md-Regeln für den Conductor hinzu. Du wählst die Dateien pro Chat. Dateien fügen nur Notizen hinzu; sie können einem Worker keine neuen Tools oder Zugriffe geben.",
+        "decision_cards": "Entscheidungskarten",
+        "decision_cards_desc": "Ein Bot kann dich zwischen bis zu vier Antworten wählen lassen. Die Karte wartet in einer Leiste unten im Dashboard, bis du antwortest."
       },
       "kasBundleCard": {
         "installed": "Integrierte Engine {{version}}",
@@ -22749,5 +22751,34 @@
     "task_optional": "Aufgabe (optional)",
     "type_task": "Gib eine Aufgabe ein, um zu sehen, was sie abruft.",
     "with_message": "Mit dieser Nachricht"
+  },
+  "decisionCards": {
+    "answered_elsewhere": "Diese Karte wurde schon beantwortet. Ihre Antwort steht im Chat mit dem Bot.",
+    "ask_in_chat": "Im Chat fragen",
+    "count_label": "Entscheidungen offen",
+    "expand": "Entscheidungen zeigen ({{n}} offen)",
+    "from_bot": "Von {{name}}",
+    "gone": "Der Bot hat diese Karte zurückgezogen, oder sie ist abgelaufen. Frag den Bot in seinem Chat, wenn du sie noch brauchst.",
+    "hide_page": "Details ausblenden",
+    "in_front": "Vorne",
+    "later": "Später",
+    "list_stale": "Diese Liste ist eventuell nicht aktuell. Lade die Seite neu, um die neuesten Karten zu sehen.",
+    "list_unavailable": "Deine Entscheidungskarten konnten nicht geladen werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+    "minimize": "Entscheidungen minimieren",
+    "not_sent": "Deine Antwort hat den Bot nicht erreicht. Prüfe die Verbindung und drück die Antwort dann noch einmal.",
+    "page_unavailable": "Die Details dieser Karte konnten nicht geladen werden. Frag den Bot in seinem Chat, wenn du sie brauchst.",
+    "rate_limited": "In kurzer Zeit wurden zu viele Antworten gesendet. Warte einen Moment und drück die Antwort dann noch einmal.",
+    "recommended": "Empfohlen",
+    "region_label": "Entscheidungen, die auf dich warten",
+    "said_all": "An {{name}} gesendet. Alles beantwortet.",
+    "said_left": "An {{name}} gesendet. {{n}} warten noch.",
+    "send": "Senden",
+    "sending_answer": "Ihre Antwort ist unterwegs.",
+    "sent_to": "An {{name}} gesendet",
+    "show_page": "Details anzeigen",
+    "thread_busy": "Der Bot arbeitet in seinem Chat noch. Warte auf seine Antwort und drück die Antwort dann noch einmal.",
+    "thread_waiting": "Der Bot wartet in seinem Chat auf eine Freigabe oder eine Frage. Beantworte zuerst die, dann drück die Antwort noch einmal.",
+    "tray_failed": "Die Entscheidungskarten konnten nicht angezeigt werden. Lade die Seite neu, um es noch einmal zu versuchen.",
+    "wait_for_bot": "Sie können antworten, sobald der Bot seine Antwort beendet hat."
   }
 }
