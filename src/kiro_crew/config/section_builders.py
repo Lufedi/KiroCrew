@@ -103,6 +103,7 @@ from kiro_crew.config.sections import (
     SWEEP_CHUNK_BUDGET_MAX,
     THRESHOLD_PCT_MIN,
     CodeChannelDefaultsConfig,
+    ComputerUseLiveConfig,
     DiscordConfig,
     FeishuConfig,
     IMessageConfig,
@@ -852,6 +853,7 @@ def _build_computer_use_config(computer_use_data: dict) -> ComputerUseConfig:
         # Default False: a missing or unparseable value must mean "do not
         # draw on the operator's screen", never the reverse.
         cursor_motion=section.read("cursor_motion", _safe_bool),
+        live=ComputerUseLiveConfig.from_raw(computer_use_data.get("live")),
     )
 
 

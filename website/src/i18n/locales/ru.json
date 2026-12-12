@@ -3574,7 +3574,6 @@
       "minimize_to_corner": "Свернуть в угол",
       "no_desktop_frames_yet_frames_appear_when_the_age": "Кадров рабочего стола пока нет. Кадры появляются, когда агент читает окно приложения — и никогда для окна с полем пароля.",
       "read_only": "Только чтение",
-      "read_only_relayed_from_the_agent_s_own_screensho": "Только чтение — передаётся со снимков экрана самого агента",
       "resize_live_desktop_view_bottom": "Изменить размер живого вида рабочего стола (снизу)",
       "resize_live_desktop_view_bottom_left": "Изменить размер живого вида рабочего стола (снизу слева)",
       "resize_live_desktop_view_bottom_right": "Изменить размер живого вида рабочего стола (снизу справа)",
@@ -8749,6 +8748,28 @@
       "always_allow": "Разрешать всегда",
       "always_hint": "Больше не спрашивать об этой команде ни в одном чате. Включить снова можно в настройках.",
       "always_failed": "Не удалось отключить эту команду. Ничего не одобрено."
+    },
+    "computerUseLive": {
+      "live": "В реальном времени · только чтение",
+      "last_screenshot": "Последний снимок",
+      "reason_secure_field": "Пауза: поле пароля",
+      "reason_walk_incomplete": "Пауза: окно велико",
+      "reason_window_unavailable": "Пауза: окно недоступно",
+      "reason_minimized": "Пауза: окно свёрнуто",
+      "reason_blank": "Пауза: окно пустое",
+      "reason_denied_app": "Пауза: запрет приложения",
+      "reason_observation_withheld": "Пауза: снимки запрещены",
+      "reason_no_desktop_session": "Пауза: нет рабочего стола",
+      "reason_screen_locked": "Пауза: экран заблокирован",
+      "reason_not_responding": "Пауза: не отвечает",
+      "reason_not_driving": "Стоп: агент бездействует",
+      "reason_consent_pending": "Ждёт первого снимка",
+      "reason_stalled": "Стоп: съёмка медленная",
+      "reason_busy": "Стоп: эфир в другом чате",
+      "reason_disabled": "Стоп: Computer Use выкл.",
+      "reason_live_off": "Стоп: просмотр выключен",
+      "reason_unsupported": "Здесь недоступно",
+      "reason_other": "Пауза"
     }
   },
   "hooks": {
@@ -17961,7 +17982,9 @@
         "your_chat_sessions_were_restarted": "Твои сеансы чата перезапущены. Твои сообщения на месте.",
         "keep_the_screen_awake_while_computer_use_runs": "Не гасить экран, пока работает Computer Use",
         "keeps_the_display_on_while_the_agent_drives_your": "Не даёт экрану погаснуть, пока агент управляет твоим рабочим столом, и ещё до пяти минут после его последнего действия.",
-        "keeps_the_display_on_while_the_agent_drives_your_summary": "Также не даёт запуститься заставке и блокировке экрана, включая блокировку, которую твоя организация задаёт на Mac."
+        "keeps_the_display_on_while_the_agent_drives_your_summary": "Также не даёт запуститься заставке и блокировке экрана, включая блокировку, которую твоя организация задаёт на Mac.",
+        "live_view": "Живой просмотр окна агента",
+        "live_view_summary": "Коллеги его никогда не видят."
       },
       "computerUseSetup": {
         "dialog_title": "Настройка Computer Use",

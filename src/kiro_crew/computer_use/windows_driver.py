@@ -101,8 +101,10 @@ from kiro_crew.computer_use import (
     cursor_motion,
     disabled_windows,
     effect,
+    floors,
     keymap,
     launch_windows,
+    live_capture_windows,
     point_click_windows,
     point_hit_windows,
     scroll_windows,
@@ -441,6 +443,8 @@ class WindowsBackend(ComputerUseBackend):
         # Cached because ``status()`` is called for every dashboard render, and a
         # miss would re-run the library load each time.
         self._available: "bool | None" = None
+        # The walk that followed the last live frame's capture, for the next frame.
+        self._live_walks = floors.LiveWalks()
 
     @property
     def platform_id(self) -> str:
@@ -641,6 +645,16 @@ class WindowsBackend(ComputerUseBackend):
             return DriverResult(ok=True, app=app, snapshot=snap)
 
         return _guarded("snapshot", run)
+
+    def live_frame(self, app: AppRef, req: SnapshotRequest) -> DriverResult:
+        """One frame of the owner's live stream; see :mod:`live_capture_windows`."""
+        return _guarded(
+            "live_frame", lambda: live_capture_windows.live_frame(app, req, self._live_walks)
+        )
+
+    def live_thread_done(self) -> None:
+        """Free the UI Automation client the live hub's ending thread built."""
+        live_capture_windows.release_thread_clients()
 
     # ── input ──
 

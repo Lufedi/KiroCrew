@@ -40,12 +40,16 @@ Route = tuple[str, str]
 #: pending-config review is the owner's own consent step for a loosened ceiling:
 #: ``test_config_pending.test_no_agent_or_mcp_tool_names_these_routes`` pins that
 #: nothing outside the dashboard's own wiring names those routes, so a relayed
-#: pane never reaches them (they stay deny-other in the baseline).
+#: pane never reaches them (they stay deny-other in the baseline). The Computer Use
+#: live view's two routes start and pace a stream whose frames reach the host owner's
+#: own sockets only, so a pane relayed from another crew must not start one there.
 _SPA_CALLS_DENIED_BY_DECISION: frozenset[Route] = frozenset(
     {
         ("GET", "/api/security/config-pending"),
         ("POST", "/api/security/config-pending/{leaf}/apply"),
         ("POST", "/api/security/config-pending/{leaf}/discard"),
+        ("POST", "/api/computer-use/live/visibility"),
+        ("POST", "/api/computer-use/live/ack"),
     }
 )
 

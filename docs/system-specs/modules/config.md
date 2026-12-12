@@ -4596,6 +4596,24 @@ the same `*_LIMIT` ceiling the MCP tool schemas enforce, so a hand-edited
 `config.json` cannot ask for an unbounded accessibility walk or a full-resolution
 screenshot.
 
+#### `computer_use.live`: the owner's live view, a display preference
+
+`ComputerUseLiveConfig` (`config/sections_computer_use.py`) nests on
+`ComputerUseConfig` as `live`, with `enabled` (default **off**) and `max_fps` (`1`, `2`
+or `5`, default `5`). Like `cursor_motion` it is a display preference, not an enable:
+it grants no capability, frames reach only the owner's dashboard, and each frame is a
+window `computer_get_state` could already capture, under the same floors
+([computer-use.md](computer-use.md)). It is never a governance scope, a capability row
+or a keystone key. `from_raw` reads only a real `true` as on, so a hand-written `"true"`
+stays off, and a frame rate it cannot read is the default ceiling. Settings saves it
+through `PUT /api/computer-use/config` as the nested `live` object, merged key by key
+into `config.json`; the PUT refuses a non-bool `enabled`, a `max_fps` outside the
+choices and an unknown key with `400 invalid_field_type`, and writes nothing.
+
+An agent shell that can write `config.json` can turn it on, so "off by default" does
+not mean "nobody gets it without choosing". What it can then cause is bounded by the
+stream's own start conditions, not by this setting.
+
 ### Session Environments: configuration only
 
 `session_environments` (`SessionEnvironmentsConfig` in `config/sections_session.py`)

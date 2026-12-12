@@ -110,6 +110,37 @@ def _fresh_windows_uia_client_facts():
 
 
 @per_test_guard
+def _fresh_computer_use_live_state():
+    """Start and end every test with no live hub and an empty driving registry.
+
+    ``computer_use_live_hub._hub`` is the gateway's one live hub: building the
+    dashboard app binds it to that app's senders and event loop, and a watcher starts
+    its thread. ``live_source._shared_driving`` keeps which session drives which
+    window, when a model capture last returned an image, the key fold the routes
+    install and every hub's listener, all process-wide. A later test on the same worker
+    would otherwise send through an earlier test's senders, or read its model image as
+    the macOS capture consent. A test that never imported either module pays two dict
+    lookups.
+    """
+
+    def clear():
+        hub_module = sys.modules.get("kiro_crew.dashboard.computer_use_live_hub")
+        if hub_module is not None:
+            hub, hub_module._hub = hub_module._hub, None
+            if hub is not None:
+                hub.close()
+        source = sys.modules.get("kiro_crew.computer_use.live_source")
+        if source is not None:
+            source._shared_driving = source.DrivingRegistry()
+
+    clear()
+    try:
+        yield
+    finally:
+        clear()
+
+
+@per_test_guard
 def _fake_computer_use_display_hold():
     """Give every test a display-awake hold that holds nothing real.
 

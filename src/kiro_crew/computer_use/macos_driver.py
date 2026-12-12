@@ -51,8 +51,10 @@ from kiro_crew.computer_use import (
     cursor_motion,
     disabled_target,
     effect,
+    floors,
     keymap,
     launch_macos,
+    live_capture_macos,
     macos_ffi,
     macos_skylight,
     menu_bar_macos,
@@ -231,11 +233,14 @@ class MacOSBackend(ComputerUseBackend):
     #: snapshot is the screen the gesture is posted to and two sessions never
     #: interleave on the one cursor.
     serializes_real_pointer = True
+    #: A window capture can be the first that raises the screen-capture question.
+    live_capture_needs_consent = True
 
     def __init__(self) -> None:
         # Cached because ``status()`` is called for every dashboard render and each
         # miss would otherwise re-run ``find_library`` five times.
         self._available: "bool | None" = None
+        self._live_walks = floors.LiveWalks()  # the walk after the last live frame
 
     @property
     def platform_id(self) -> str:
@@ -355,6 +360,11 @@ class MacOSBackend(ComputerUseBackend):
             return DriverResult(ok=True, app=app, snapshot=snap)
 
         return _guarded("snapshot", run)
+
+    def live_frame(self, app: AppRef, req: SnapshotRequest) -> DriverResult:
+        """One frame of the owner's live stream; see :mod:`live_capture_macos`."""
+        walks = self._live_walks
+        return _guarded("live_frame", lambda: live_capture_macos.live_frame(app, req, walks))
 
     # ── input ──
 

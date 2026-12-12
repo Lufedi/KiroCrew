@@ -1734,7 +1734,6 @@
       "minimize_to_corner": "Minimize to corner",
       "no_desktop_frames_yet_frames_appear_when_the_age": "No desktop frames yet. Frames appear when the agent reads an app window — and never for a window holding a password field.",
       "read_only": "Read-only",
-      "read_only_relayed_from_the_agent_s_own_screensho": "Read-only — relayed from the agent’s own screenshots",
       "show_live_desktop_view": "Show live desktop view",
       "shrink": "Shrink",
       "shrink_live_desktop_view": "Shrink live desktop view",

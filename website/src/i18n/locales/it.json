@@ -3505,7 +3505,6 @@
       "minimize_to_corner": "Riduci nell'angolo",
       "no_desktop_frames_yet_frames_appear_when_the_age": "Ancora nessun fotogramma del desktop. I fotogrammi compaiono quando l'agente legge la finestra di un'app — e mai per una finestra con un campo password.",
       "read_only": "Sola lettura",
-      "read_only_relayed_from_the_agent_s_own_screensho": "Sola lettura — trasmessa dagli screenshot dell'agente",
       "resize_live_desktop_view_bottom": "Ridimensiona la vista live del desktop (in basso)",
       "resize_live_desktop_view_bottom_left": "Ridimensiona la vista live del desktop (in basso a sinistra)",
       "resize_live_desktop_view_bottom_right": "Ridimensiona la vista live del desktop (in basso a destra)",
@@ -8588,6 +8587,28 @@
       "always_allow": "Consenti sempre",
       "always_hint": "Smetti di chiedere per questo comando in tutte le chat. Puoi riattivarlo nelle Impostazioni.",
       "always_failed": "Impossibile disattivare questo comando. Nulla è stato approvato."
+    },
+    "computerUseLive": {
+      "live": "Live · sola lettura",
+      "last_screenshot": "Ultimo screenshot",
+      "reason_secure_field": "Pausa: campo password",
+      "reason_walk_incomplete": "Pausa: troppo grande",
+      "reason_window_unavailable": "Pausa: finestra indisponibile",
+      "reason_minimized": "Pausa: finestra ridotta",
+      "reason_blank": "Pausa: finestra vuota",
+      "reason_denied_app": "Pausa: app non consentita",
+      "reason_observation_withheld": "Pausa: screenshot bloccati",
+      "reason_no_desktop_session": "Pausa: nessun desktop",
+      "reason_screen_locked": "Pausa: schermo bloccato",
+      "reason_not_responding": "Pausa: non risponde",
+      "reason_not_driving": "Fermo: agente inattivo",
+      "reason_consent_pending": "Attesa primo screenshot",
+      "reason_stalled": "Fermo: cattura lenta",
+      "reason_busy": "Fermo: altra chat in diretta",
+      "reason_disabled": "Fermo: Computer Use spento",
+      "reason_live_off": "Fermo: vista live spenta",
+      "reason_unsupported": "Non disponibile qui",
+      "reason_other": "In pausa"
     }
   },
   "hooks": {
@@ -17515,7 +17536,9 @@
         "your_chat_sessions_were_restarted": "Le tue sessioni di chat sono state riavviate. I tuoi messaggi sono ancora lì.",
         "keep_the_screen_awake_while_computer_use_runs": "Mantieni lo schermo attivo mentre Computer Use è in esecuzione",
         "keeps_the_display_on_while_the_agent_drives_your": "Mantiene lo schermo acceso mentre l'agente controlla il tuo desktop e fino a cinque minuti dopo la sua ultima azione.",
-        "keeps_the_display_on_while_the_agent_drives_your_summary": "Impedisce anche l'avvio del salvaschermo e del blocco dello schermo, compreso uno impostato dalla tua organizzazione su un Mac."
+        "keeps_the_display_on_while_the_agent_drives_your_summary": "Impedisce anche l'avvio del salvaschermo e del blocco dello schermo, compreso uno impostato dalla tua organizzazione su un Mac.",
+        "live_view": "Vista live della finestra dell'agente",
+        "live_view_summary": "I colleghi non la vedono mai."
       },
       "computerUseSetup": {
         "dialog_title": "Configura Computer Use",
