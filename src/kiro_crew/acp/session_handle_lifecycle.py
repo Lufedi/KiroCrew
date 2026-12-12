@@ -13,8 +13,9 @@ Instance fields written: ``_abandoned_steering``, ``_awaited_responses``,
 ``_steering_answers``.
 
 Instance fields read: ``_pending_elicitations``, ``_prompt_or_tool_seen``, ``_queue``,
-``_runtime``, ``_session_id``, ``_steering_settled``, ``defer_record_delete``,
-``delete_delay_secs``, ``keep_transcript``, ``memory_mode``, ``stub_session_token``.
+``_runtime``, ``_session_id``, ``_steering_settled``, ``crew_background``,
+``defer_record_delete``, ``delete_delay_secs``, ``keep_transcript``, ``memory_mode``,
+``start_pin_task``, ``stub_session_token``.
 """
 
 from __future__ import annotations
@@ -291,6 +292,10 @@ async def destroy(self: AcpSessionHandle) -> None:
     # of these files, and every survivor is permanent: nothing else deletes
     # an ephemeral session's transcript.
     self._cancel_hook_tasks()
+    # A start's early pin can still wait for a late answer (``kas_start_pin``).
+    _start_pin = getattr(self, "start_pin_task", None)
+    if _start_pin is not None:
+        _start_pin.cancel()
     # This session's agent binding leaves with it. On a shared runtime the pid
     # outlives the session, so the dead-pid eviction never fires for it; without
     # this, ``_BOUND_AGENTS`` would grow for every ephemeral session the runtime
@@ -420,15 +425,19 @@ def _cleanup_transcript(self: AcpSessionHandle) -> None:
     A host whose teardown verb keeps the record names Crew's own delete in
     ``TeardownPolicy.delete_disposable_record``. On codex that is the thread's
     rollout under the ``CODEX_HOME`` the runtime's child ran with, so the delete
-    gets the runtime's ``extra_env``, and only an incognito or temporary session's
-    rollout is deleted. This is the path for a subagent of such a chat on the
-    shared runtime, for ``new_conversation`` and for a late-start teardown, none of
-    which reach ``AcpProvider.cleanup_session``. A persistent session's rollout
-    stays, because ``session/load`` replays it.
+    gets the runtime's ``extra_env``. The rollout is deleted for an incognito or
+    temporary session and for Crew's own background one-liner (``crew_background``,
+    set by ``create_session`` with ``bg_runtime_start``), which nothing resumes.
+    This is the path for those and for a subagent of an incognito or temporary chat
+    on the shared runtime, none of which reach ``AcpProvider.cleanup_session``. A
+    start that times out (the ``StartCollector``'s late teardown) or fails after
+    ``session/new`` answered (``create_session``'s ``terminate_session`` arm) is
+    torn down without it. Every other persistent session's rollout stays,
+    because ``session/load`` replays it.
     """
     delete_record = _disposable_record_delete(self._runtime.acp_backend)
     if delete_record is not None:
-        if self.memory_mode != "persistent":
+        if self.memory_mode != "persistent" or getattr(self, "crew_background", False) is True:
             delete_record(self._session_id, getattr(self._runtime, "_extra_env", None))
         return
     self.cleanup_transcript_files(self._session_id)
