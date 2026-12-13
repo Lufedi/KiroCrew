@@ -1745,6 +1745,16 @@ def _fake_computer_use_backend():
 
 
 @per_test_guard
+def _forget_macos_desktop_check():
+    """Start and end every test with no macOS desktop check left in ``setup._macos_check``."""
+    for at_end in (False, True):
+        if (setup := sys.modules.get("kiro_crew.computer_use.setup")) is not None:
+            setup._macos_check = None
+        if not at_end:
+            yield
+
+
+@per_test_guard
 def _no_release_feed_network(_floor_monkeypatch) -> None:
     """Make the update check's network seam unreachable for the whole suite.
 

@@ -43,6 +43,10 @@ capture — no extra ``CGWindowListCreateImage`` call, no timer, no full-screen
 grab — and it re-checks ``has_secure`` plus the permitted screenshot channel
 before anything leaves the process.
 
+The setup desktop check measures a frame through :func:`measure_snapshot_image`:
+the same floor, window re-check and encode, with the bytes kept in memory only.
+Nothing is spooled, so no file is written and nothing can be relayed.
+
 Accepted residual risk, stated here because a reviewer will find it: the persisted
 JPEGs live in a ``0o700`` temp dir the agent can reach with ``fs_read``. That is
 the posture the browse module already ships. Computer use widens WHAT can be in
@@ -191,16 +195,10 @@ def capture_snapshot_image(
     if not floors.screenshot_permitted(snap):
         return snap
 
-    frame = capture_identity.capture_unchanged(
-        lambda: _window_identity(snap.app.window_id),
-        lambda: _encode_window(snap.app, max_px=max_px, quality=quality),
-        pid=snap.app.pid,
-    )
-    if frame is None:
-        return replace(snap, image_omitted=OMITTED_WINDOW_CHANGED)
-    raw, width, height, omitted = frame
-    if omitted:
-        return replace(snap, image_omitted=omitted)
+    frame = _captured_frame(snap, max_px=max_px, quality=quality)
+    if isinstance(frame, str):
+        return replace(snap, image_omitted=frame)
+    raw, width, height = frame
 
     path = persist_jpeg(raw)
     if not path:
@@ -224,6 +222,44 @@ def capture_snapshot_image(
     # The live-view mirror is offered by ``service.snapshot`` once the frame is
     # spooled, from one place for every backend; nothing is relayed from here.
     return captured
+
+
+def measure_snapshot_image(snap: Snapshot, *, max_px: int = MIN_SCREENSHOT_MAX_PX) -> Snapshot:
+    """Capture and encode *snap*'s window for the desktop check, and keep nothing.
+
+    The same floor, window re-check and encode as :func:`capture_snapshot_image`
+    (:func:`_captured_frame`): a window the floor withholds comes back unchanged,
+    and a capture that attaches nothing sets the same ``image_omitted`` code. A frame
+    sets ``image_jpeg`` and the encoded size, so the caller can measure it, and
+    nothing is spooled: no file is written and no ``image_path`` is set, so nothing
+    can relay it. The capture is a direct one, so on macOS 15 and later it is what
+    makes macOS ask whether the responsible app may capture the screen. Never raises.
+    """
+    if not floors.screenshot_permitted(snap):
+        return snap
+    frame = _captured_frame(snap, max_px=max_px, quality=DEFAULT_SCREENSHOT_JPEG_QUALITY)
+    if isinstance(frame, str):
+        return replace(snap, image_omitted=frame)
+    raw, width, height = frame
+    return replace(snap, image_jpeg=raw, image_width=width, image_height=height)
+
+
+def _captured_frame(snap: Snapshot, *, max_px: int, quality: int) -> "tuple[bytes, int, int] | str":
+    """One capture of *snap*'s window, re-checked around it: the frame, or why there is none.
+
+    The frame is ``(bytes, width, height)``. With no frame this is the ``OMITTED_*``
+    code: ``OMITTED_WINDOW_CHANGED`` when the window was not the snapshot app's or
+    changed while it was captured, in both tries, else :func:`_encode_window`'s code.
+    """
+    frame = capture_identity.capture_unchanged(
+        lambda: _window_identity(snap.app.window_id),
+        lambda: _encode_window(snap.app, max_px=max_px, quality=quality),
+        pid=snap.app.pid,
+    )
+    if frame is None:
+        return OMITTED_WINDOW_CHANGED
+    raw, width, height, omitted = frame
+    return omitted or (raw, width, height)
 
 
 def _window_identity(window_id: int) -> "WindowIdentity | None":
@@ -386,6 +422,7 @@ __all__ = [
     "budget_long_edge",
     "capture_snapshot_image",
     "ensure_shots_dir",
+    "measure_snapshot_image",
     "persist_jpeg",
     "shots_dir",
     "trim_shots_dir",

@@ -1820,7 +1820,7 @@ function createGatewaySupervisor({
     start: startGateway,
     connect: showLoadingThenConnect,
     mintLocalToken,
-    ownsLocalListener,
+    ownsLocalListener, getGatewayOwnership,
     fetchRemoteToken,
     entryUrl: dashboardEntryUrl,
     probePrimaryPortOwner,

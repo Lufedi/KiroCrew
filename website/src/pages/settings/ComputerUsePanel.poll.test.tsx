@@ -42,7 +42,7 @@ function config(platform: string, permissions: Partial<ComputerUsePermissions>):
     screenshot_jpeg_quality: 55,
     allowed_apps: [],
     extra_denied_apps: [],
-    permissions: { accessibility: 'granted', screen_recording: 'granted', responsible_hint: '', ...permissions },
+    permissions: { accessibility: 'granted', screen_recording: 'granted', responsible: { kind: 'unknown', name: '' }, ...permissions },
     limits: { max_tree_nodes: [1, 5000], screenshot_max_px: [320, 4096] },
   }
 }

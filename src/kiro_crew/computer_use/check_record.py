@@ -1,14 +1,17 @@
 """The desktop check's record: which desktops passed the built-in driver's check.
 
-The owner's Run check on the built-in Linux driver (the setup ``verify`` action)
-reads one permitted window's tree and measures one capture (:mod:`desktop_check`).
+The owner's Run check on the built-in Linux and macOS drivers (the setup ``verify``
+action) reads one permitted window's tree and measures one capture
+(:mod:`desktop_check`).
 This module keeps what came of it, so that setup's ``ready`` can mean a passed check
 for this desktop on this version of Kiro Crew.
 
 There is one entry per desktop and version. The desktop is an identity the platform
 supplies as ``(name, value)`` pairs (on Linux the session route, the X server's
 vendor, the display, the uid, the Wayland socket, the compositor's program name and
-the desktop's name; macOS and Windows supply none and run no check).
+the desktop's name; on macOS the install that runs the check: whether the desktop
+app hosts it, the interpreter's real path and the macOS major version; Windows
+supplies none and runs no check).
 The version is Kiro Crew's own, so an upgrade asks for the check again. The map is
 bounded: past :data:`MAX_ENTRIES` the oldest entry is dropped.
 

@@ -15,10 +15,15 @@ display or starts a driver.
   window server gives no session (one started over SSH) is no desktop either. The
   facts and their sentences belong to :mod:`kiro_crew.computer_use.session_macos`,
   which the native driver reads too.
+  A supported one is keyed for the desktop check by the install that runs it
+  (:func:`macos_check_identity`).
 """
 
 from __future__ import annotations
 
+import os
+import platform as platform_mod
+import sys
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -56,13 +61,17 @@ class SessionInfo:
     capabilities: Mapping[str, bool] = field(default_factory=dict)
     limitations: tuple[str, ...] = ()
     #: What a recorded desktop check is keyed by (``check_record``), as ``(name,
-    #: value)`` pairs. Empty where the driver runs no desktop check: macOS, Windows,
+    #: value)`` pairs. Empty where the driver runs no desktop check: Windows,
     #: every session a driver cannot use, and a Wayland desktop whose compositor's
     #: name was not read.
     check_identity: tuple[tuple[str, str], ...] = ()
+    #: Why a session no driver can use was refused, as one of the platform's
+    #: closed cause codes (macOS: the keys of ``session_macos.CAUSE_TEXT``), so the
+    #: dialog can say it in the reader's language. Empty everywhere else.
+    cause: str = ""
 
     def as_dict(self) -> dict[str, Any]:
-        return {"kind": self.kind, "detail": self.detail}
+        return {"kind": self.kind, "detail": self.detail, "cause": self.cause}
 
 
 def capability_flags(
@@ -216,6 +225,7 @@ def detect_macos(console_uid: "int | None" = None) -> SessionInfo:
             supported=False,
             capabilities=NO_CAPS,
             limitations=(session_macos.CAUSE_TEXT[cause],),
+            cause=cause,
         )
     return SessionInfo(
         kind=KIND_AQUA,
@@ -224,6 +234,25 @@ def detect_macos(console_uid: "int | None" = None) -> SessionInfo:
         capabilities=capability_flags(
             tree=True, shot=True, background=True, foreground=True, window=True
         ),
+        check_identity=macos_check_identity(),
+    )
+
+
+def macos_check_identity() -> tuple[tuple[str, str], ...]:
+    """What a macOS desktop check is recorded for: the install that runs it.
+
+    macOS keeps its screen-capture answers per responsible app, so a pass holds only
+    for the process shape that earned it: whether the desktop app hosts this gateway
+    (it sets ``KIROCREW_DESKTOP_GATEWAY`` on the gateway it starts), the real path of
+    this interpreter, which tells one app copy from another, and the macOS major,
+    because an upgrade can ask again. Cheap reads only; nothing loads a framework.
+    """
+    from kiro_crew.update_boot_apply import hosted_by_desktop
+
+    return (
+        ("host", "desktop_app" if hosted_by_desktop() else "process"),
+        ("python", os.path.realpath(sys.executable)),
+        ("macos", platform_mod.mac_ver()[0].split(".")[0]),
     )
 
 
@@ -270,4 +299,5 @@ __all__ = [
     "detect_macos",
     "detect_windows",
     "env_facts",
+    "macos_check_identity",
 ]

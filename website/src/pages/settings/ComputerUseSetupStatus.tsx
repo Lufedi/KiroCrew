@@ -1,12 +1,31 @@
+import { useId, useState } from 'react'
+import { motion } from 'framer-motion'
 import { SettingsSection, SettingsCard } from '../../components/settings'
-import { ExternalLink } from 'lucide-react'
+import { AppWindow, AppWindowMac, CircleHelp, ExternalLink, FileTerminal, RotateCcw, SquareTerminal, type LucideIcon } from 'lucide-react'
 import { Badge, Btn, FormSkeleton } from '../../components/ui'
-import InfoTip from '../../components/InfoTip'
 import ErrorNotice from '../../components/ErrorNotice'
 import type { ComputerUsePermissions, ComputerUseSetupDoc } from '../../api/client'
+import type { ComputerUseResponsibleApp } from '../../api/client/browserAndComputerUse'
 import { i18nT } from '../../i18n/t'
 import { useComputerUseSetupAction, useComputerUseSetupQuery } from '../../hooks/useComputerUseSetup'
-import { blockedKey, openSystemSettings, problemText, readinessFor, runsDesktopCheck, sessionKindKey, type Readiness, type SetupPane } from './computerUseSetup'
+import {
+  GRANT_ANSWER_KEY,
+  blockedKey,
+  canRequestGrant,
+  checkFailedKey,
+  grantAnswerFailed,
+  holderName,
+  openSystemSettings,
+  problemText,
+  readinessFor,
+  requestGrant,
+  runsDesktopCheck,
+  sessionKindKey,
+  type GrantAnswer,
+  type HolderKind,
+  type Readiness,
+  type SetupPane,
+} from './computerUseSetup'
 
 const READINESS_KEY: Record<Readiness, string> = {
   off: 'pages.settings.computerUseSetup.readiness_off',
@@ -39,6 +58,86 @@ const CAPABILITY_KEY: Record<keyof ComputerUseSetupDoc['capabilities'], string> 
   background_input: 'pages.settings.computerUseSetup.cap_background_input',
   foreground_input: 'pages.settings.computerUseSetup.cap_foreground_input',
   window_capture: 'pages.settings.computerUseSetup.cap_window_capture',
+}
+
+/** The glyph for the kind of app macOS holds responsible for the grants
+ *  (`permissions.responsible.kind`); the line names it. */
+const HOLDER_ICON: Record<HolderKind, LucideIcon> = {
+  this_app: AppWindow,
+  terminal: SquareTerminal,
+  other_app: AppWindowMac,
+  program: FileTerminal,
+}
+
+function holderFor(responsible: ComputerUseResponsibleApp | undefined): { kind: string; text: string; icon: LucideIcon } {
+  const name = holderName(responsible)
+  if (name && responsible) {
+    // The desktop app is Kiro Crew's own; any other holder has the grants because it started Kiro Crew.
+    const key = responsible.kind === 'this_app' ? 'pages.settings.computerUseSetup.holder_this_app' : 'pages.settings.computerUseSetup.holder_named'
+    return { kind: responsible.kind, text: i18nT(key, { name }), icon: HOLDER_ICON[responsible.kind as HolderKind] }
+  }
+  if (responsible?.kind === 'self') {
+    // A self answer names no holder: its name is only the app to reopen, if any.
+    // The line is the dialog's heading for the same answer.
+    const text = responsible.name
+      ? i18nT('pages.settings.computerUseSetup.permission_title_restart_named', { name: responsible.name })
+      : i18nT('pages.settings.computerUseSetup.permission_title_self')
+    return { kind: 'self', text, icon: RotateCcw }
+  }
+  // A kind outside the set, or a holder kind with no name, reads as unknown.
+  return { kind: 'unknown', text: i18nT('pages.settings.computerUseSetup.holder_unknown'), icon: CircleHelp }
+}
+
+/** The holder line under the first missing grant's row: macOS's answer, so the
+ *  person turns on the right row. */
+function ResponsibleLine({ responsible }: { responsible: ComputerUseResponsibleApp | undefined }) {
+  const { kind, text, icon: Icon } = holderFor(responsible)
+  return (
+    <p className="m-0 flex items-start gap-1.5 pb-1 text-[12px] text-muted" data-testid="cu-status-responsible" data-kind={kind}>
+      <Icon size={13} aria-hidden="true" className="mt-0.5 shrink-0" />
+      <span>{text}</span>
+    </p>
+  )
+}
+
+/** Ask macOS for Accessibility through the desktop app, for one button's click
+ *  handler: the answer to show, whether the ask is still out, and whether the
+ *  button is still `offered`. `onAsked` runs when the person is now in macOS's
+ *  request or System Settings. */
+export function useAccessibilityAsk(onAsked?: () => void): { asking: boolean; answer: GrantAnswer | null; offered: boolean; ask: () => void } {
+  const [answer, setAnswer] = useState<GrantAnswer | null>(null)
+  const [asking, setAsking] = useState(false)
+  // Only from a click: the desktop app refuses a call no real click came just before.
+  const ask = () => {
+    setAsking(true)
+    void requestGrant('accessibility').then(next => {
+      setAsking(false)
+      setAnswer(next)
+      if (next === 'asked' || next === 'already_granted') onAsked?.()
+    })
+  }
+  // After any answer but no_click, no later click can have macOS ask: it asks once
+  // per run, not for a grant already on, and never for an app that cannot ask.
+  return { asking, answer, offered: answer === null || answer === 'no_click', ask }
+}
+
+/** The desktop app's answer to Ask macOS for Accessibility, on the card and in the
+ *  dialog: a refused or failed ask through `ErrorNotice`, any other answer as
+ *  status. `handoff` is the host's decision, as for its other notices. */
+export function GrantAnswerLine({ answer, handoff, testId, className = '' }: { answer: GrantAnswer; handoff: boolean; testId: string; className?: string }) {
+  const text = i18nT(GRANT_ANSWER_KEY[answer], { button: i18nT('pages.settings.computerUseSetup.ask_accessibility') })
+  if (grantAnswerFailed(answer)) {
+    return (
+      <div className={className} data-testid={testId} data-answer={answer}>
+        <ErrorNotice variant="inline" askAgent={handoff} message={text} />
+      </div>
+    )
+  }
+  return (
+    <p className={`m-0 text-text ${className}`} role="status" data-testid={testId} data-answer={answer}>
+      {text}
+    </p>
+  )
 }
 
 function permLabel(value: string): string {
@@ -80,13 +179,14 @@ export function ComputerUseSetupStatus({
   handoff = false,
 }: {
   onOpenSetup: () => void
-  /** Called after an Open … Settings click, so the panel can restart its grant
-   *  poll's bound while the user is in System Settings. */
+  /** Called after an Open System Settings click, or an Accessibility ask that
+   *  macOS answered, so the panel can restart its grant poll's bound while the
+   *  user is in macOS's prompt or System Settings. */
   onOpenSystemSettings?: () => void
   permissions: ComputerUsePermissions
   /** The page is locked by policy: no setup step can help, so no primary button. */
   locked?: boolean
-  /** `summary`: the status row, the user action and the one primary button, for
+  /** `summary`: the status row, the problem and the one primary button, for
    *  the panel's main card. `details`: the rows, Restart driver / Run check and
    *  the diagnostics, for More. `all` (default): both, in their own section. */
   part?: 'all' | 'summary' | 'details'
@@ -97,6 +197,10 @@ export function ComputerUseSetupStatus({
   const setupQ = useComputerUseSetupQuery()
   const actionMut = useComputerUseSetupAction()
   const doc = setupQ.data
+  // The person is now in macOS's prompt or System Settings: restart the grant poll's bound.
+  const { asking, answer: grantAnswer, offered: askOffered, ask: askForAccessibility } = useAccessibilityAsk(onOpenSystemSettings)
+  // When Accessibility turns on, the grant line and buttons move to Screen Recording's row as one element.
+  const grantHelpLayoutId = useId()
 
   const wrap = (body: React.ReactNode) =>
     part === 'all' ? (
@@ -126,19 +230,26 @@ export function ComputerUseSetupStatus({
   const readiness = readinessFor(doc, permissions)
   const blockedTextKey = blockedKey(doc)
   const blocked = blockedTextKey ? i18nT(blockedTextKey, { how: doc.blocked ?? '' }) : null
-  const problem = problemText(doc, blocked)
+  const checkFailedTextKey = checkFailedKey(doc)
+  const problem = problemText(doc, blocked, checkFailedTextKey ? i18nT(checkFailedTextKey) : null)
   const macos = doc.platform === 'macos'
+  // The first grant that reads missing, Accessibility before Screen Recording, as the
+  // dialog walks them. Its line and buttons sit under its own row.
+  const missingPane = doc.driver.kind === 'native' ? (['accessibility', 'screen_recording'] as SetupPane[]).find(p => permissions[p] === 'missing') : undefined
   const desktop = doc.platform === 'windows' || doc.platform === 'linux'
   const primaryKey = locked
     ? null
     : readiness === 'off'
       ? 'pages.settings.computerUseSetup.set_up_action'
-      : readiness === 'needs_setup' || readiness === 'attention'
+      : readiness === 'needs_setup' || readiness === 'attention' || readiness === 'needs_permission'
         ? 'pages.settings.computerUseSetup.continue_setup'
         : null
   const canRestart = doc.driver.installed && doc.driver.kind === 'upstream' && doc.state !== 'disabled'
-  // Run check exercises the driver's desktop check, where that driver has one.
-  const canVerify = (readiness === 'ready' || doc.problem?.code === 'verify_failed') && runsDesktopCheck(doc)
+  // Run check exercises the driver's desktop check, where that driver has one: once
+  // setup is ready, or after a failed check. Read from the document alone, so no
+  // grant reading, advisory as it is, can hide it.
+  const checked = doc.state === 'ready' && !doc.problem
+  const canVerify = (checked || doc.problem?.code === 'verify_failed') && runsDesktopCheck(doc)
   // The rows are the last ones read. The More card (`details`) shows no notice: the
   // summary beside it carries it. Hand-off follows `handoff`, as for every notice here.
   const rereadFailed = setupQ.isError && summary ? (
@@ -146,6 +257,36 @@ export function ComputerUseSetupStatus({
       <ErrorNotice className="flex-1 min-w-[16rem]" askAgent={handoff} message={i18nT('pages.sessionsTab.could_not_refresh')} />
       <Btn onClick={() => setupQ.refetch()}>{i18nT('pages.settings.computerUseSetup.check_again')}</Btn>
     </div>
+  ) : null
+
+  // The first missing grant's line and buttons, under that grant's row: two buttons at
+  // most, each on a click only: the desktop app's ask for Accessibility while a click
+  // can still ask, and that grant's pane.
+  const grantHelp = missingPane ? (
+    <motion.div layoutId={grantHelpLayoutId} data-testid="cu-status-grant-help" data-pane={missingPane}>
+      <ResponsibleLine responsible={permissions.responsible} />
+      <div className="flex flex-wrap gap-2 pb-1" data-testid="cu-status-grant-actions">
+        {missingPane === 'accessibility' && canRequestGrant() && askOffered && (
+          <Btn onClick={askForAccessibility} disabled={asking} busy={asking} data-testid="cu-status-ask-accessibility">
+            {i18nT('pages.settings.computerUseSetup.ask_accessibility')}
+          </Btn>
+        )}
+        <Btn
+          onClick={() => {
+            openSystemSettings(missingPane)
+            onOpenSystemSettings?.()
+          }}
+          data-testid={`cu-status-open-${missingPane}`}
+        >
+          {i18nT('pages.settings.computerUseSetup.open_settings')}
+          <ExternalLink size={13} aria-hidden="true" />
+        </Btn>
+      </div>
+      {/* No hand-off unless `handoff`: More, where this row shows, holds the limit drafts. */}
+      {grantAnswer && missingPane === 'accessibility' && (
+        <GrantAnswerLine answer={grantAnswer} handoff={handoff} testId="cu-status-grant-answer" className="pb-1 text-[12px]" />
+      )}
+    </motion.div>
   ) : null
 
   return wrap(
@@ -162,11 +303,7 @@ export function ComputerUseSetupStatus({
             </div>
           ) : blocked ? (
             <ErrorNotice variant="inline" impact="minor" askAgent={handoff} className="pt-1" testId="cu-status-blocked" message={blocked} />
-          ) : (
-            doc.user_action && readiness !== 'ready' && readiness !== 'off' && (
-              <p className="m-0 pt-1 text-[13px] text-text" data-testid="cu-status-user-action">{doc.user_action}</p>
-            )
-          )}
+          ) : null}
               <div className="flex flex-wrap items-center gap-2 pt-2">
             {primaryKey && (
               <Btn primary onClick={onOpenSetup} data-testid="cu-open-setup">
@@ -191,44 +328,13 @@ export function ComputerUseSetupStatus({
                   {permLabel(permissions.accessibility)}
                 </Badge>
               </Row>
+              {missingPane === 'accessibility' && grantHelp}
               <Row label={i18nT('pages.settings.computerUseSetup.row_screen_recording')} testId="cu-status-screen-recording">
                 <Badge variant={permissions.screen_recording === 'granted' ? 'ok' : permissions.screen_recording === 'missing' ? 'warn' : 'muted'}>
                   {permLabel(permissions.screen_recording)}
                 </Badge>
               </Row>
-              {doc.driver.kind === 'native' && (
-                <>
-                  <div className="flex items-center gap-1.5 pb-1 text-[12px] text-muted">
-                    <span>{i18nT('pages.settings.computerUsePanel.advisory_only')}</span>
-                    <InfoTip text={i18nT('pages.settings.computerUsePanel.not_detected_does_not_always_mean_unavailable_ma')} />
-                  </div>
-                  {/* The native driver's grants have no setup step: offer the shortcut here, on a click only. */}
-                  {(['accessibility', 'screen_recording'] as SetupPane[]).some(p => permissions[p] === 'missing') && (
-                    <>
-                    <div className="flex flex-wrap gap-2 pb-1">
-                      {(['accessibility', 'screen_recording'] as SetupPane[])
-                        .filter(p => permissions[p] === 'missing')
-                        .map(p => (
-                          <Btn
-                            key={p}
-                            onClick={() => {
-                              openSystemSettings(p)
-                              onOpenSystemSettings?.()
-                            }}
-                            data-testid={`cu-status-open-${p}`}
-                          >
-                            {i18nT(p === 'accessibility' ? 'pages.settings.computerUseSetup.open_accessibility' : 'pages.settings.computerUseSetup.open_screen_recording')}
-                            <ExternalLink size={13} aria-hidden="true" />
-                          </Btn>
-                        ))}
-                    </div>
-                    {permissions.responsible_hint && (
-                      <p className="m-0 pb-1 text-[12px] text-muted" data-testid="cu-status-responsible-hint">{permissions.responsible_hint}</p>
-                    )}
-                    </>
-                  )}
-                </>
-              )}
+              {missingPane === 'screen_recording' && grantHelp}
             </>
           )}
           {desktop && (
@@ -236,23 +342,11 @@ export function ComputerUseSetupStatus({
               {i18nT(sessionKindKey(doc.session.kind))}
             </Row>
           )}
-          {doc.limitations.length > 0 && (
-            <div className="pt-1 text-[13px]">
-              <p className="m-0 text-text">{i18nT('pages.settings.computerUseSetup.limitations_title')}</p>
-              <ul className="m-0 list-disc pl-5 text-muted">
-                {doc.limitations.map(item => <li key={item}>{item}</li>)}
-              </ul>
-            </div>
-          )}
               <div className="flex flex-wrap items-center gap-2 pt-2">
             {canRestart && (
-              <span className="inline-flex items-center gap-1.5">
-                <Btn onClick={() => actionMut.mutate('restart_driver')} disabled={actionMut.isPending} busy={actionMut.isPending && actionMut.variables === 'restart_driver'}>
-                  {i18nT('pages.settings.computerUseSetup.restart_action')}
-                </Btn>
-                {/* A row holds at most two controls: beside Run check, the hint is a line under the row. */}
-                {!canVerify && <span data-testid="cu-restart-hint" className="inline-flex"><InfoTip text={i18nT('pages.settings.computerUseSetup.restart_hint')} /></span>}
-              </span>
+              <Btn onClick={() => actionMut.mutate('restart_driver')} disabled={actionMut.isPending} busy={actionMut.isPending && actionMut.variables === 'restart_driver'}>
+                {i18nT('pages.settings.computerUseSetup.restart_action')}
+              </Btn>
             )}
             {canVerify && (
               <Btn onClick={() => actionMut.mutate('verify')} disabled={actionMut.isPending} busy={actionMut.isPending && actionMut.variables === 'verify'}>
@@ -260,14 +354,8 @@ export function ComputerUseSetupStatus({
               </Btn>
             )}
               </div>
-              {canRestart && canVerify && (
-                <p className="m-0 pt-1 text-[12px] text-muted" data-testid="cu-restart-hint">{i18nT('pages.settings.computerUseSetup.restart_hint')}</p>
-              )}
               {/* Restart driver and Run check are this instance's mutation, so its failure shows here. */}
               <ErrorNotice variant="inline" askAgent={handoff} message={actionMut.isError ? i18nT('pages.settings.computerUseSetup.action_failed') : null} />
-              {part === 'all' && readiness !== 'off' && readiness !== 'unavailable' && (
-                <p className="m-0 pt-1 text-[12px] text-muted">{i18nT('pages.settings.computerUseSetup.turn_off_hint')}</p>
-              )}
           <details className="pt-2 text-[12px] text-muted" data-testid="cu-status-diagnostics">
             <summary className="cursor-pointer select-none text-[13px] text-text">{i18nT('pages.settings.computerUseSetup.diagnostics_title')}</summary>
             <p className="m-0 py-1">{i18nT('pages.settings.computerUseSetup.diag_hint')}</p>
@@ -280,6 +368,15 @@ export function ComputerUseSetupStatus({
               <dd className="m-0 font-mono" translate="no">{[doc.driver.kind, doc.driver.version].filter(Boolean).join(' ')}</dd>
               <dt>{i18nT('pages.settings.computerUseSetup.row_session')}</dt>
               <dd className="m-0 font-mono" translate="no">{[doc.session.kind, doc.session.detail].filter(Boolean).join(': ')}</dd>
+              {/* The backend's own reason, as the agent and the CLI read it, where a notice says the step instead. */}
+              {doc.problem && (
+                <>
+                  <dt>{i18nT('pages.settings.computerUseSetup.diag_problem')}</dt>
+                  <dd className="m-0 font-mono" translate="no" data-testid="cu-status-diag-problem">
+                    {[doc.problem.code, doc.problem.message].filter(Boolean).join(': ')}
+                  </dd>
+                </>
+              )}
               {(Object.keys(CAPABILITY_KEY) as (keyof ComputerUseSetupDoc['capabilities'])[]).map(key => (
                 <div key={key} className="contents">
                   <dt>{i18nT(CAPABILITY_KEY[key])}</dt>
@@ -287,6 +384,15 @@ export function ComputerUseSetupStatus({
                 </div>
               ))}
             </dl>
+            {/* The backend's standing limits are reference, written for the agent too, so they stay folded here. */}
+            {doc.limitations.length > 0 && (
+              <div className="pt-2" data-testid="cu-status-limitations">
+                <p className="m-0 text-text">{i18nT('pages.settings.computerUseSetup.limitations_title')}</p>
+                <ul className="m-0 list-disc pl-5">
+                  {doc.limitations.map(item => <li key={item}>{item}</li>)}
+                </ul>
+              </div>
+            )}
           </details>
             </>
           )}

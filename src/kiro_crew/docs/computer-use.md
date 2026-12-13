@@ -24,18 +24,18 @@ setup dialog walks you through what this computer needs, one step at a time:
 2. **Install the driver**, when this computer uses the open-source driver (see
    [The driver](#the-driver)).
 3. **The desktop session check**, with the open-source driver on Windows and
-   Linux. On macOS the built-in driver needs no setup step; its two privacy
-   permissions show on the Setup card (see [macOS](#macos)).
-4. **Verify**, with the open-source driver and with the built-in Linux driver.
-   Kiro Crew lists your windows, reads one window's controls and takes one
-   picture. The check never clicks or types. The built-in Linux driver checks only
-   a window it may use and keeps no picture (see
-   [The built-in Linux driver](#the-built-in-linux-driver)).
-5. **Ready.** With the open-source driver and the built-in Linux driver, the
-   dialog says Ready only after the check passed. With the built-in macOS and
-   Windows drivers, Ready means Computer Use is on and Kiro Crew runs in a desktop
-   session it supports. On macOS its two permissions show on the Setup card. No
-   desktop check runs there yet.
+   Linux. On macOS the built-in driver needs no install or session step; its two
+   privacy permissions show on the Setup card (see [macOS](#macos)).
+4. **Verify**, with the open-source driver and with the built-in Linux and macOS
+   drivers. Kiro Crew lists your windows, reads one window's controls and takes
+   one picture. The check never clicks or types. The built-in drivers check only a
+   window they may use and keep no picture (see
+   [The built-in Linux driver](#the-built-in-linux-driver) and
+   [The desktop check on macOS](#the-desktop-check-on-macos)).
+5. **Ready.** With the open-source driver and the built-in Linux and macOS
+   drivers, the dialog says Ready only after the check passed. With the built-in
+   Windows driver, Ready means Computer Use is on and Kiro Crew runs in a desktop
+   session it supports. No desktop check runs there yet.
 
 The dialog keeps its place on the gateway, so you can close it at any point and
 pick up where you left off. If an agent's computer-use call was refused because
@@ -43,12 +43,13 @@ setup is not finished, the chat shows a **Set up Computer Use** button under tha
 call, which opens the same dialog.
 
 The **Setup** card on the same Settings page shows the state at a glance: whether
-Computer Use is on, the driver and its version, each permission, the desktop
-session, and anything that works differently on this computer. It offers one
+Computer Use is on, the driver and its version, each permission and the desktop
+session. It offers one
 button for whatever is missing, **Restart driver** when the driver is installed,
 **Run check** once Computer Use is ready or after a failed check (with the
-open-source driver and the built-in Linux driver), and a folded **Diagnostics**
-list to include when you report a problem.
+open-source driver and the built-in Linux and macOS drivers), and a folded **Diagnostics**
+list to include when you report a problem, which also lists anything that works
+differently on this computer.
 
 To turn Computer Use off again, use the **Enable Computer Use** switch at the top
 of the page. Nothing else turns it on or off, and an agent cannot.
@@ -83,12 +84,55 @@ macOS asks for two permissions in **System Settings → Privacy & Security**:
 
 The grant belongs to the app that started Kiro Crew (for example the Kiro Crew
 app, or Terminal when you started it from a shell), so that is the entry to turn
-on. The Setup card shows what Kiro Crew can read about both permissions and
-names that app. The reading is advisory: macOS does not always report a grant
+on. The Setup card shows what Kiro Crew can read about both permissions. While
+one reads as missing, it names the app to turn them on for, as macOS records it,
+with an icon for what kind of app it is: the Kiro Crew app, a terminal, another
+app, or a program that is not an app, and for any of these but the Kiro Crew app
+it says that this app started Kiro Crew. Sometimes macOS holds Kiro Crew's own program
+responsible instead: when it runs as a background service, or after the app that
+started it quit. Then no other app can take the grant for it, so quit and reopen
+the app that started Kiro Crew, or start Kiro Crew from the desktop app or a
+terminal you keep open. The reading is advisory: macOS does not always report a grant
 given to the app that started Kiro Crew, so a "not detected" reading never
-blocks Computer Use on its own. When a permission reads as missing, the card has
-an **Open … Settings** button for it that opens the right pane once per click.
-Kiro Crew never changes these settings for you.
+blocks Computer Use on its own: once the desktop check passed, the card says
+Ready whatever the reading. When a permission reads as missing, the card
+offers, under that permission's row, the buttons for the first one, Accessibility
+before Screen Recording:
+**Open System Settings**, which opens that permission's pane once per click,
+and, for Accessibility in the Kiro Crew desktop app when the app started Kiro
+Crew itself, **Ask macOS for Accessibility**: a click has macOS show its own
+request for the app, and you turn the switch on in System Settings. macOS
+shows that request only once, so the app asks at most once each time it opens,
+and only right after your click. Once it has asked, or says it cannot ask
+because Kiro Crew was started some other way, the button goes away and Open
+System Settings is the way in. Kiro Crew never changes these settings for you.
+
+Before the desktop check passed, a permission that reads as missing makes the card
+say **Needs permission**, and **Continue setup** opens the setup dialog on that
+permission: Accessibility first, then Screen Recording. Each step names the app to
+turn on and offers **Open System Settings**, which opens that permission's pane,
+**Run check**, in case the permission works although it reads as missing, and, on
+the Accessibility step where the card has it, **Ask macOS for Accessibility**.
+When macOS named no app, the step
+says to turn the permission on for the app that started Kiro Crew. When macOS
+holds Kiro Crew's own program responsible, no switch can help, so the step asks
+you to quit and reopen the app that started it, or to start Kiro Crew from the
+desktop app or a terminal you keep open. The dialog moves on by itself once
+macOS reports the switch on: it reads the permissions again every 5 seconds,
+for 3 minutes after your last click. It does not read them when you come back
+to its window, so after that choose **Run check**. When you turn
+Screen Recording on while the dialog is open, its next step asks you to quit and
+reopen that app, because macOS applies Screen Recording only to an app started
+after the change. The step offers no check, which would run before the restart.
+When the Kiro Crew desktop app started Kiro Crew and holds the permissions, the
+step has **Quit and reopen**, which quits the app and opens it again for you;
+like quitting it yourself, that also installs an update waiting for the next
+quit. Otherwise, or when the app does not quit, quit and reopen the app
+yourself; **Check again** reads the permissions again. If Kiro Crew does not
+start again with that app, start it yourself.
+Once Kiro Crew is running again, the
+open dialog moves on to **Run check**; choose it. If you closed the dialog,
+choose **Continue setup** on the card, which opens it at Run check.
 
 A picture is kept only when its window stayed put while it was taken. When the
 window moves, changes size or closes in that moment, for example while you drag
@@ -171,6 +215,62 @@ VS Code) can take about two seconds to read the first time, while computer use
 checks whether the app needs its accessibility turned on. When that check finds
 nothing more, the same app's small windows are read without the wait for the next
 minute. A small window of any other app, such as an alert, is read at once.
+
+### The desktop check on macOS
+
+With the built-in macOS driver, setup says Ready only after a desktop check
+passed. Choose **Run check** in the setup dialog. Kiro Crew lists your windows,
+picks the first one it may use (so Kiro Crew's own window and any app you blocked
+for Computer Use are skipped), reads its controls and takes one picture of it,
+which it only measures: the picture is never saved or shown. It takes no picture
+of a window that shows a password field, so the check fails: close the password
+dialog, then check again. A picture that comes back all one colour, or a window
+that moves or closes while it is taken, also fails the check, which says so. The check never clicks, types or moves your pointer.
+
+Taking that picture is when macOS may ask for Screen Recording, and then, from
+macOS 15, whether the app may capture the screen. Stay at the Mac and choose
+**Allow**. The check waits up to 20 seconds. If you answer later, the check
+fails; choose **Check again** once you have answered. A declined
+question can make the check fail: turn the app on in **System Settings → Privacy
+& Security → Screen & System Audio Recording**, then check again. A failed check
+says what the check needs: another app's window open, and Accessibility and
+Screen Recording on in System Settings. Its own reason, which names the window and
+what it found, is in the Setup card's **Diagnostics** list. The check runs
+only when you choose **Run check** or **Check again**, so these questions appear
+only after your click.
+
+Kiro Crew remembers the result in `computer-use/desktop-check.json` in its data
+folder, for this install: whether the Kiro Crew app started it, the Python
+program it runs on, and the macOS version. The agent cannot change that file.
+When you start Kiro Crew another way (from a terminal instead of the app, say),
+use another copy of the app, update macOS to a new major version, or update Kiro
+Crew, setup asks for the check again.
+
+### Managed Macs
+
+On a Mac enrolled in device management, an administrator can set the
+permissions up ahead of time with a configuration profile. macOS accepts these
+settings only from device management, never from a profile someone opens by
+hand.
+
+- **Accessibility:** a Privacy Preferences Policy Control payload
+  (`com.apple.TCC.configuration-profile-policy`) with an `Accessibility` entry
+  for the app macOS holds responsible for the permissions, which the Setup card
+  names. For the Kiro Crew desktop app, `Identifier` is the app's bundle id,
+  the `identifier` in what `codesign --display -r -` prints for the installed
+  app, for example `/Applications/KiroCrew.app`; `IdentifierType` is
+  `bundleID`, `Authorization` is `Allow`, and `CodeRequirement` is the whole
+  requirement that command prints. That requirement names the app's
+  signing team, so the entry still matches after a signed update. When people
+  start Kiro Crew from a terminal instead, the entry names that terminal.
+- **Screen Recording:** a profile cannot turn it on. A `ScreenCapture` entry
+  whose `Authorization` is `AllowStandardUserToSetSystemService` lets a person
+  without an administrator account turn the switch on themselves.
+- **The screen capture alert:** from macOS 15.1, a key in the Restrictions
+  payload (`com.apple.applicationaccess`) stops macOS from showing its alert
+  when an app captures the screen. Apple's device management reference for
+  that payload names the key. With it set, the desktop check's picture brings
+  no such question either; Screen Recording still has to be on.
 
 ## Windows
 
@@ -259,14 +359,17 @@ an X11 session, or a Wayland desktop with XWayland, plus the accessibility
 (AT-SPI) bus that apps use to describe their controls. On Wayland only apps that
 run under XWayland are visible; native Wayland windows are not listed or
 captured, and a Wayland session with no X server at all is reported as not
-supported.
+supported. On Wayland your desktop may ask you to approve screen sharing the
+first time the agent takes a picture: choose **Allow**. Some compositors let no
+app move the pointer or read other windows, and those actions are refused rather
+than faked.
 
 Clicking a control, typing into a field and setting a value happen in the
 background. Background key presses, scrolling and coordinate clicks or drags
 need a virtual input device (write access to `/dev/uinput`); when it is missing
 they are refused by name rather than faked, and the agent can click the control
-itself instead (a drag has no such route). The Setup card lists what is not available on
-your desktop.
+itself instead (a drag has no such route). The Setup card's **Diagnostics** list says
+what is not available on your desktop.
 
 ### The built-in Linux driver
 
@@ -491,7 +594,7 @@ control.
 GitHub downloads stops the install: allow `github.com` and
 `objects.githubusercontent.com`, then choose **Try the install again**.
 
-**Setup says the driver was stopped as soon as it started.** The download and
+**Setup says the driver was stopped.** The download and
 every check passed, but the system stopped the driver the moment it ran (on
 Linux this shows as "signal 9", on Windows as "access denied" or "blocked by
 policy"). On a managed computer this is usually endpoint security software that
@@ -501,7 +604,7 @@ on Linux or Windows choose **Use the built-in driver**, which sets the driver ba
 open-source driver once per install, **Restart driver** or Kiro Crew restart,
 and never tries to get around the block.
 
-**Windows says there is no desktop to control (Session 0).** Kiro Crew is
+**The desktop session reads Background service (Session 0).** Kiro Crew is
 running as a background service, which has no desktop. Start Kiro Crew from your
 signed-in Windows desktop instead, then choose **Check again**.
 
@@ -531,7 +634,8 @@ reason. That includes `kirocrew computer call` run from such a shell. Start Kiro
 Crew from Terminal at the Mac's desktop. For the login service, run `kirocrew
 service install` again while you are signed in at the Mac. If another user is
 signed in at the Mac, or nobody is, setup says so too: switch back to your user,
-or sign in, then choose **Check again**. `kirocrew computer setup` reads the
+or sign in, then choose **Check again**. The setup dialog says which of these
+it found, in your language. `kirocrew computer setup` reads the
 session of the shell you run it in, which can differ from the gateway's.
 
 **On a Mac, every app reads as having no window and the agent says the screen is
