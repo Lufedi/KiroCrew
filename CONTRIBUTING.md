@@ -126,12 +126,14 @@ listed there only when you intentionally need one surface.
 
 ## Dev Mode (Isolated Data Directory)
 
+Run a dev gateway alongside production without data or port conflicts.
+`./dev-fullstack.sh` starts the dev backend, the Vite dev server, and a dashboard
+token in one terminal; `./dev-backend.sh` starts the dev backend alone from live
+source.
+
 | Env var | Purpose | Default |
 |---------|---------|---------|
 | `KIROCREW_ALLOWED_LOOPBACK_PORTS` | Extra loopback ports trusted as browser origins (comma-separated), e.g. `3000` for the Vite dev server. Every page served on a listed port can act as you in the dashboard | none |
-
-If you don't need to run production and dev side by side, omit `KIROCREW_PORT` —
-just stop your production gateway first.
 
 ### Full-Stack Dev Setup (Backend + Frontend Hot-Reload)
 
@@ -153,8 +155,6 @@ commands from this guide; these details are coupled to the current workflows.
 Release changes land through normal pull requests—never push directly to
 `main` or a release branch. The release PR updates `CHANGELOG.md` according to
 the [changelog format](docs/build/changelog.md).
-
-## Project Structure
 
 ## Code Style
 
@@ -181,6 +181,13 @@ index, no changelog narration, run `./scripts/docs-lint.sh` — plus the
 - **Lessons** — self-learned from corrections and stored in the memory store (`lessons.jsonl` is a legacy fallback); see [Memory & Learning](src/kiro_crew/docs/memory-and-learning.md#lessons)
 
 ## Tests
+
+Use targeted tests while iterating, then run the change-scoped local test gate
+before a commit:
+
+```bash
+python3 scripts/local-gate.py
+```
 
 Test
 structure, isolation, worker limits, frontend commands, and platform traps are
@@ -247,7 +254,7 @@ a local `git merge main` or a rebase all work.
    git fetch upstream main
    git worktree add ../kirocrew-wt-my-feature -b feat/my-feature upstream/main
    ```
-4. **Reproduce it on a real machine first.** Show the bug on `main`, on a real
+3. **Reproduce it on a real machine first.** Show the bug on `main`, on a real
    machine, with one command, before you write the fix; a bug nobody can reproduce
    is not confirmed yet. After the PR opens, run the same command on your branch on
    the same machine. Use your own computer, or an AWS account: a maintainer may ask
@@ -255,20 +262,20 @@ a local `git merge main` or a rebase all work.
    machine (never access keys). Paste the commands and outputs, before and after,
    into the PR's `## Real-machine verification` section; see
    [Real-machine verification](docs/system-specs/common/testing-conventions.md#real-machine-verification).
-5. **Make your change** and add tests (new functions/components should be tested).
-6. **Run the [gate before you commit](AGENTS.md#the-gate-before-you-commit)**
+4. **Make your change** and add tests (new functions/components should be tested).
+5. **Run the [gate before you commit](AGENTS.md#the-gate-before-you-commit)**
    before opening a PR; its test step is:
    ```bash
    python3 scripts/local-gate.py
    ```
-7. **Commit** using [Conventional Commits](https://www.conventionalcommits.org/)
+6. **Commit** using [Conventional Commits](https://www.conventionalcommits.org/)
    (see below), push your branch, and open a **Pull Request against `main`**.
-8. **Fill the PR template.** Keep every heading of
+7. **Fill the PR template.** Keep every heading of
    [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) and fill the
    **Goal:** line under Problem / Motivation. The `pr-hygiene` check fails a body
    that is missing them; see the
    [pre-gate rules](docs/ci/ci-and-reviews.md#code-reviewyml-the-deterministic-pre-gate).
-9. A maintainer will review. Address feedback with new commits or by amending;
+8. A maintainer will review. Address feedback with new commits or by amending;
    after a rewrite, force-push with `--force-with-lease`.
 
 Two things are worth knowing before you start something large.
