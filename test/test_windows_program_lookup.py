@@ -161,7 +161,7 @@ def test_config_edit_starts_the_editor_with_the_users_environment(monkeypatch, t
 
     monkeypatch.setattr(cli_config, "subprocess", _module_with(subprocess, Popen=_Editor))
 
-    assert cli_config._run_editor("fake-editor", tmp_path / "config.json") == 0
+    assert cli_config._run_editor("fake-editor", tmp_path / "config.json", anchor=tmp_path) == 0
     assert seen["env"] == dict(os.environ)
 
 

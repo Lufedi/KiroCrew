@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kiro_crew import beacon
+from kiro_crew import beacon, platform_compat
 from kiro_crew.cli_config_settings_checks import settings_value_error
 from kiro_crew.config import KiroCrewConfig, loader, loosening_provenance
 from kiro_crew.config.loader import (
@@ -57,6 +57,7 @@ from kiro_crew.config.write_provenance import record_path
 from kiro_crew.hooks import safe_read_file
 from kiro_crew.sel import sel
 from kiro_crew.user_json import loads_user_json, strict_json_equal, strip_utf8_bom, wide_bom_reason
+from kiro_crew.windows_programs import editor_launch
 
 if TYPE_CHECKING:
     from kiro_crew.config.schema import ConfigEntry
@@ -732,13 +733,31 @@ def _run_config_cmd(args: argparse.Namespace) -> None:
         sys.exit(1)
 
 
-def _run_editor(editor: str, path: Path) -> int:
+def _run_editor(editor: str, path: Path, anchor: Path) -> int:
     """Run *editor* on *path*, wait for it, and return its exit status.
+
+    *anchor* is a folder above *path* that outlives the edit, where a Windows batch
+    editor may start.
 
     Ctrl-C is the editor's to handle, but the terminal also sends it to this process
     while the editor runs a shell command, so SIGINT is ignored here until it exits.
+
+    On Windows ``windows_programs.editor_launch`` chooses how it starts, and an editor
+    that cannot be started prints one line here and exits 1.
     """
-    with subprocess.Popen([editor, str(path)], env=dict(os.environ)) as proc:
+    argv, cwd = editor_launch(editor, path, anchor=anchor)
+    try:
+        proc = subprocess.Popen(argv, cwd=cwd, env=dict(os.environ))
+    except OSError as e:
+        if not platform_compat.IS_WINDOWS:
+            raise
+        print(
+            f"❌ Could not start the editor {editor!r} ({e.strerror or e}); nothing was "
+            "written. Set EDITOR to one program on PATH with no arguments, e.g. notepad",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    with proc:
         previous = signal.signal(signal.SIGINT, signal.SIG_IGN)
         try:
             return proc.wait()
@@ -781,7 +800,7 @@ def _edit_config_endorsed(editor: str) -> None:
         fd = os.open(staged, flags, 0o600)
         with os.fdopen(fd, "wb") as fh:
             fh.write(original)
-        status = _run_editor(editor, staged)
+        status = _run_editor(editor, staged, anchor=parent)
         edited = staged.read_bytes()
         keep = edited != original
         kept = f"; the edited copy is kept at {staged}" if keep else ""

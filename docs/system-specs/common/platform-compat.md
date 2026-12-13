@@ -1072,7 +1072,16 @@ so:
   written.
 
 Rule: start a program the user chose with an environment built from `os.environ`.
-When it goes through an OS opener that takes no environment, call
+
+A bare name that resolves to a `.cmd` or `.bat` (the user's editor `code`, the task
+runner's test command) is started by its absolute `shutil.which` hit
+(`windows_programs.windows_batch_argv`), because `CreateProcess` appends only `.exe`.
+`cmd.exe` runs a batch file and parses its arguments (it reads `& ^ % ! ( )` and splits an
+unquoted `%1` at `= ; ,`), so `windows_programs.editor_launch` hands a batch editor a staged
+path holding anything but ASCII letters, digits, `\ / : . _ -` and space relative to the
+`config-provenance` folder, its working folder, which outlives the edit.
+
+When a program the user chose goes through an OS opener that takes no environment, call
 `startfile_with_user_lookup(os.startfile, target)` or
 `browser_open_with_user_lookup(webbrowser.open, url, new=...)`. On Windows, when
 `os.environ` holds no value, they run the opener in a short-lived child Python started

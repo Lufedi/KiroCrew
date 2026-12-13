@@ -53,7 +53,7 @@ def _install_editor(
     """Route both launch seams to *edit*; return the paths the editor was handed."""
     calls: list[Path] = []
 
-    def run_editor(_editor: str, path: Path) -> int:
+    def run_editor(_editor: str, path: Path, anchor: Path) -> int:
         calls.append(Path(path))
         edit(Path(path))
         return status
