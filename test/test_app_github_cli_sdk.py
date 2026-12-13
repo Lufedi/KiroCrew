@@ -172,6 +172,26 @@ def test_the_catalog_matches_the_shapes_the_copies_ran() -> None:
         assert (matched[0].id, matched[1]) == (command_id, host)
 
 
+def test_a_branch_head_read_takes_an_encoded_name_and_only_its_name_and_sha_filter() -> None:
+    branch = "GET repos/{owner}/{repo}/branches/{name}"
+    head = "{name: .name, sha: .commit.sha}"
+    for args in (
+        ["api", "repos/o/r/branches/main", "--jq", head],
+        ["api", "repos/o/r/branches/release%2F1.0", "--jq", head, "--hostname", "ghe.example"],
+    ):
+        matched = catalog.match(args, catalog.COMMAND_IDS)
+        assert matched is not None and matched.command.id == branch, args
+        assert not matched.command.writes
+    for args in (
+        ["api", "repos/o/r/branches/release/1.0", "--jq", head],
+        ["api", "repos/o/r/branches/..%2F..", "--jq", head],
+        ["api", "repos/o/r/branches/main", "--jq", ".commit"],
+        ["api", "repos/o/r/branches/main", "--jq", head, "--paginate"],
+        ["api", "--method", "PATCH", "repos/o/r/branches/main"],
+    ):
+        assert catalog.match(args, catalog.COMMAND_IDS) is None, args
+
+
 def test_a_declaration_keeps_only_catalog_ids_once_in_catalog_order() -> None:
     declared = catalog.declared_commands([COMMENT, "gh auth token", USER, 3, USER])
     assert declared == [USER, COMMENT]
@@ -574,6 +594,7 @@ _ENDPOINTS = {
         f"repos/o/r/commits/{_SHA}/check-runs?per_page=100"
     ),
     "GET repos/{owner}/{repo}/commits/{sha}/status": f"repos/o/r/commits/{_SHA}/status?per_page=100",
+    "GET repos/{owner}/{repo}/branches/{name}": "repos/o/r/branches/release%2F1.0",
     "GET repos/{owner}/{repo}/actions/runs": "repos/o/r/actions/runs?per_page=20",
     "PATCH repos/{owner}/{repo}/issues/{number}": "repos/o/r/issues/5",
     "POST repos/{owner}/{repo}/issues/{number}/labels": "repos/o/r/issues/5/labels",
