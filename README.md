@@ -605,6 +605,7 @@ make this tool possible:
 <a href="https://github.com/cbarlow1993" title="cbarlow1993"><img src="https://github.com/cbarlow1993.png?size=64" width="64" height="64" alt="cbarlow1993" /></a>
 <a href="https://github.com/cbchurch89" title="Chris Church"><img src="https://github.com/cbchurch89.png?size=64" width="64" height="64" alt="Chris Church" /></a>
 <a href="https://github.com/cbeesle1" title="cbeesle1"><img src="https://github.com/cbeesle1.png?size=64" width="64" height="64" alt="cbeesle1" /></a>
+<a href="https://github.com/ccharland" title="Chris Charland"><img src="https://github.com/ccharland.png?size=64" width="64" height="64" alt="Chris Charland" /></a>
 <a href="https://github.com/ccidral" title="Celio Cidral"><img src="https://github.com/ccidral.png?size=64" width="64" height="64" alt="Celio Cidral" /></a>
 <a href="https://github.com/cdesch" title="cdesch"><img src="https://github.com/cdesch.png?size=64" width="64" height="64" alt="cdesch" /></a>
 <a href="https://github.com/centri-awilson" title="Ally Wilson"><img src="https://github.com/centri-awilson.png?size=64" width="64" height="64" alt="Ally Wilson" /></a>
@@ -693,6 +694,7 @@ make this tool possible:
 <a href="https://github.com/danmcclain" title="Dan McClain"><img src="https://github.com/danmcclain.png?size=64" width="64" height="64" alt="Dan McClain" /></a>
 <a href="https://github.com/dannyrandall" title="Danny Randall"><img src="https://github.com/dannyrandall.png?size=64" width="64" height="64" alt="Danny Randall" /></a>
 <a href="https://github.com/darko-mesaros" title="Darko Mesaros"><img src="https://github.com/darko-mesaros.png?size=64" width="64" height="64" alt="Darko Mesaros" /></a>
+<a href="https://github.com/dasunsrule32" title="Aaron Echols"><img src="https://github.com/dasunsrule32.png?size=64" width="64" height="64" alt="Aaron Echols" /></a>
 <a href="https://github.com/datoastmachine" title="datoastmachine"><img src="https://github.com/datoastmachine.png?size=64" width="64" height="64" alt="datoastmachine" /></a>
 <a href="https://github.com/datowq" title="datowq"><img src="https://github.com/datowq.png?size=64" width="64" height="64" alt="datowq" /></a>
 <a href="https://github.com/daveroberts-aws" title="Dave Roberts"><img src="https://github.com/daveroberts-aws.png?size=64" width="64" height="64" alt="Dave Roberts" /></a>
@@ -978,6 +980,7 @@ make this tool possible:
 <a href="https://github.com/jeffn12" title="Jeff Neuberger"><img src="https://github.com/jeffn12.png?size=64" width="64" height="64" alt="Jeff Neuberger" /></a>
 <a href="https://github.com/jenndox" title="Jenn Lin"><img src="https://github.com/jenndox.png?size=64" width="64" height="64" alt="Jenn Lin" /></a>
 <a href="https://github.com/jeremyLabrado" title="Jeremy Labrado"><img src="https://github.com/jeremyLabrado.png?size=64" width="64" height="64" alt="Jeremy Labrado" /></a>
+<a href="https://github.com/jeromeb" title="Jerome Bachelet"><img src="https://github.com/jeromeb.png?size=64" width="64" height="64" alt="Jerome Bachelet" /></a>
 <a href="https://github.com/JeromeGuyon" title="Jérôme GUYON"><img src="https://github.com/JeromeGuyon.png?size=64" width="64" height="64" alt="Jérôme GUYON" /></a>
 <a href="https://github.com/jfbert1972" title="jfbert1972"><img src="https://github.com/jfbert1972.png?size=64" width="64" height="64" alt="jfbert1972" /></a>
 <a href="https://github.com/jfnlewis-aws" title="Jeffrey Lewis"><img src="https://github.com/jfnlewis-aws.png?size=64" width="64" height="64" alt="Jeffrey Lewis" /></a>
@@ -1118,6 +1121,7 @@ make this tool possible:
 <a href="https://github.com/LachlanLindsay" title="Lachlan Lindsay"><img src="https://github.com/LachlanLindsay.png?size=64" width="64" height="64" alt="Lachlan Lindsay" /></a>
 <a href="https://github.com/lagrider" title="Bojin Li"><img src="https://github.com/lagrider.png?size=64" width="64" height="64" alt="Bojin Li" /></a>
 <a href="https://github.com/LandonCoe" title="LandonCoe"><img src="https://github.com/LandonCoe.png?size=64" width="64" height="64" alt="LandonCoe" /></a>
+<a href="https://github.com/latinvx" title="latinvx"><img src="https://github.com/latinvx.png?size=64" width="64" height="64" alt="latinvx" /></a>
 <a href="https://github.com/laveesingh" title="lavee singh"><img src="https://github.com/laveesingh.png?size=64" width="64" height="64" alt="lavee singh" /></a>
 <a href="https://github.com/lazarus-boop" title="lazarus-boop"><img src="https://github.com/lazarus-boop.png?size=64" width="64" height="64" alt="lazarus-boop" /></a>
 <a href="https://github.com/lcplcy" title="Lho Chen Yang"><img src="https://github.com/lcplcy.png?size=64" width="64" height="64" alt="Lho Chen Yang" /></a>
@@ -1817,6 +1821,7 @@ make this tool possible:
 <a href="https://github.com/yurisa2" title="yurisa2"><img src="https://github.com/yurisa2.png?size=64" width="64" height="64" alt="yurisa2" /></a>
 <a href="https://github.com/yury-nazarchuk-hansecom" title="yury-nazarchuk-hansecom"><img src="https://github.com/yury-nazarchuk-hansecom.png?size=64" width="64" height="64" alt="yury-nazarchuk-hansecom" /></a>
 <a href="https://github.com/yuwesu" title="Sypher Su"><img src="https://github.com/yuwesu.png?size=64" width="64" height="64" alt="Sypher Su" /></a>
+<a href="https://github.com/yuzp-work" title="yuzp-work"><img src="https://github.com/yuzp-work.png?size=64" width="64" height="64" alt="yuzp-work" /></a>
 <a href="https://github.com/yystats78-uk" title="yystats78-uk"><img src="https://github.com/yystats78-uk.png?size=64" width="64" height="64" alt="yystats78-uk" /></a>
 <a href="https://github.com/yytdfc" title="yytdfc"><img src="https://github.com/yytdfc.png?size=64" width="64" height="64" alt="yytdfc" /></a>
 <a href="https://github.com/z-chenlin" title="z-chenlin"><img src="https://github.com/z-chenlin.png?size=64" width="64" height="64" alt="z-chenlin" /></a>
