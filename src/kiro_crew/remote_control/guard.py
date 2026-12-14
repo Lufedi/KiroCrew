@@ -41,6 +41,12 @@ _CONNECTED = "connected"
 _STARTING = "starting"
 #: The provider's state when the relay refused to start on a bind it cannot reach.
 _STOPPED = "stopped"
+#: The client's state once it stopped itself on a failure it does not retry, such as
+#: a lease refusal.
+_ERROR = "error"
+#: The relay's lease settings (``tunnel.relay_lease_*``), each restart-marked: the
+#: client reads them once, when it starts.
+_LEASE_SETTINGS = ("lease_url", "lease_credential", "lease_token_type", "lease_region")
 
 
 def _relay_http_idle(provider: Any) -> bool:
@@ -77,6 +83,9 @@ class RemoteControlGuard:
         #: (:meth:`on_config`). True at install: the guard exists only when the
         #: relay was selected at boot.
         self._requested = requested
+        #: The relay settings config names, as the watcher last applied them
+        #: (:meth:`on_config`); ``None`` until it applies one.
+        self._named: Any = None
         self._poll = poll_seconds
         self._task: Optional[asyncio.Task[None]] = None
         self._lock = asyncio.Lock()
@@ -103,11 +112,30 @@ class RemoteControlGuard:
         The off edge of ``tunnel.relay_enabled`` is deliberately live; the on edge
         is boot-only. This applier only records the value, and the guard acts on it
         only to stop the relay (:meth:`_act`), never to start it, so ``restart=True``
-        on the field stays true for turning it on.
+        on the field stays true for turning it on. It also keeps the relay settings
+        config names, for :meth:`settings_moved`.
         """
+        from kiro_crew.relay_client.provider import RelaySettings
         from kiro_crew.remote_control.hosting import relay_requested
 
         self._requested = relay_requested(change.new.tunnel)
+        self._named = RelaySettings.from_config(change.new)
+
+    def settings_moved(self) -> bool:
+        """Whether config names other lease settings than the relay started on.
+
+        Only a restart adopts them: a relay that a lease refusal stopped stays
+        stopped after the setting is fixed, until a restart.
+        """
+        named, started = self._named, self._provider.settings
+        return named is not None and any(
+            getattr(named, name) != getattr(started, name) for name in _LEASE_SETTINGS
+        )
+
+    def stop_reason(self) -> str:
+        """Why the relay stopped for good, as the Tunnel tile says it; "" otherwise."""
+        snapshot = self._provider.status_snapshot() or {}
+        return str(snapshot.get("error") or "") if snapshot.get("state") == _ERROR else ""
 
     async def running(self) -> bool:
         """Whether a relay client exists now, connected, starting or failed.
