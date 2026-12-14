@@ -220,6 +220,33 @@ class CreateCommentRequest(BaseModel):
     text: Annotated[str, Field(max_length=10000)]
 
 
+class CreateEntryGrantRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    bots: list[str] | None = None
+    """
+    Bots of this Kiro Crew the app may use. Left out, none.
+    """
+    chat_titles: bool | None = None
+    """
+    Whether a grant that holds the chat list scope lists titles. Left out, it does.
+    """
+    client_name: Annotated[str, Field(max_length=80, min_length=1)]
+    """
+    The app's name as the owner wants to read it in the grant list.
+    """
+    expires_in_days: Annotated[int | None, Field(ge=1, le=365)] = None
+    """
+    Left out, 90 (proposal).
+    """
+    kind: Literal["entry"]
+    scopes: Annotated[list[str], Field(min_length=1)]
+    """
+    Scopes that need no entitlement, except bots:chat. An entry grant cannot hold bots:chat yet; a body that asks for it is 400 invalid_request and makes nothing.
+    """
+
+
 class Reasoning(BaseModel):
     """
     Reasoning summary (phase 2), off by default: without this field no reasoning item is returned. Summaries only, never the raw reasoning. A level that is not in the agent's `reasoning_summary` is 422 capability_unavailable.
@@ -259,6 +286,24 @@ class Deleted(BaseModel):
     deleted: Literal[True]
     id: str
     object: str | None = None
+
+
+class EntryToken(BaseModel):
+    access_token: str
+    crew_endpoint: str | None = None
+    expires_in: int
+    grant_id: Annotated[str, Field(pattern="^grt_")]
+    scope: str
+    token_type: Literal["Bearer"]
+
+
+class EntryTokenRequest(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    client_id: Annotated[str, Field(pattern="^ent_")]
+    client_secret: Annotated[str, Field(pattern="^ecs_")]
+    grant_type: Literal["client_credentials"]
 
 
 class FunctionCallItem(BaseModel):
@@ -1610,7 +1655,7 @@ class Grant(BaseModel):
     id: Annotated[str, Field(pattern="^grt_")]
     kind: str | None = None
     """
-    remote: issued by the Kiro authorization service; local: local authorization, issued by this gateway. installed (installed Apps amendment, accepted 2026-12-10): made by this gateway when the owner turned an installed App on; no request can choose it. Its client_id is the App's name. Known values: remote, local, installed. Open set: a later server may send others.
+    remote: issued by the Kiro authorization service; local: local authorization, issued by this gateway. installed (installed Apps amendment, accepted 2026-12-10): made by this gateway when the owner turned an installed App on; no request can choose it. Its client_id is the App's name. entry (proposed amendment, 2026-12-14): made by this gateway when the host owner gave an app on another machine a grant with POST /v1/crew/owner/grants; its client_id is ent_ and 16 random characters, and its token is honoured on the entry port only. Known values: remote, local, installed, entry. Open set: a later server may send others.
     """
     last_used_at: int | None = None
     member: str | None = None
@@ -1677,7 +1722,7 @@ class GrantSelf(BaseModel):
     id: Annotated[str, Field(pattern="^grt_")]
     kind: str
     """
-    remote: issued by the Kiro authorization service; local: local authorization, issued by this gateway. installed (installed Apps amendment, accepted 2026-12-10): made by this gateway when the owner turned an installed App on; no request can choose it. Known values: remote, local, installed. Open set: a later server may send others.
+    remote: issued by the Kiro authorization service; local: local authorization, issued by this gateway. installed (installed Apps amendment, accepted 2026-12-10): made by this gateway when the owner turned an installed App on; no request can choose it. entry (proposed amendment, 2026-12-14): made by this gateway when the host owner gave an app on another machine a grant with POST /v1/crew/owner/grants; its client_id is ent_ and 16 random characters, and its token is honoured on the entry port only. Known values: remote, local, installed, entry. Open set: a later server may send others.
     """
     memory_global: bool | None = None
     object: Literal["grant"]
@@ -1762,3 +1807,12 @@ class CreateResponseRequest(BaseModel):
     """
     Accepted and ignored.
     """
+
+
+class EntryGrantCreated(BaseModel):
+    client_id: Annotated[str, Field(pattern="^ent_")]
+    client_secret: Annotated[str, Field(pattern="^ecs_")]
+    """
+    Shown in this answer alone.
+    """
+    grant: Grant
