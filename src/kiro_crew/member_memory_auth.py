@@ -282,7 +282,7 @@ def _host_process_basis() -> str:
     return {
         "linux": "linux-namespace-match",
         "darwin": "darwin-unsandboxed",
-        "win32": "win32-unverified",
+        "win32": "win32-same-user-outside-agents",
     }.get(sys.platform, "unknown")
 
 
@@ -302,7 +302,69 @@ def _verified_host_process(pid: int) -> bool:
         return match is True
     if sys.platform == "darwin":
         return platform_compat.process_is_sandboxed(pid) is False
-    return sys.platform == "win32"
+    if sys.platform == "win32":
+        return _windows_host_process(pid)
+    return False
+
+
+def _windows_host_process(pid: int) -> bool:
+    """Whether the Windows peer *pid* is the gateway's user and outside every agent.
+
+    Windows has no OS sandbox to ask, so the check uses what the kernel does
+    record. The peer must run as the gateway's own user (access-token SID), and
+    it must be neither a live agent runtime this gateway started nor one of its
+    descendants. Agent shells and tools run under an agent runtime. The owner's
+    terminal, CLI and desktop app do not, and neither do the gateway's own
+    helpers (an ssh ProxyCommand that mints for a managed environment runs under
+    ssh, which the gateway starts directly). Gateway-spawned app backends never
+    reach here: the backend registry admits them first.
+
+    The agent runtimes are every root this gateway recorded at spawn
+    (``session_pid_tracking.live_agent_roots``: per-session clients and shared
+    runtimes both record there), the pids it shields from its orphan sweep, and
+    its live script cron children (:func:`_windows_agent_roots`). All are held
+    in this process's memory, so an agent cannot edit them. A runtime that has
+    already exited is skipped. Every unreadable answer refuses: a SID
+    that cannot be read, or an ancestry that cannot be proven stable.
+
+    shortcut: this is ancestry, not confinement. A process that leaves its
+    agent's tree (its parent exits first, or another service starts it) reads
+    as outside every agent. Upgrade when Windows agents run under a job
+    object or restricted token.
+    """
+    own_pid = os.getpid()
+    own_sid = platform_compat.process_owner_sid(own_pid)
+    if not own_sid or platform_compat.process_owner_sid(pid) != own_sid:
+        return False
+    if pid == own_pid:
+        return True
+    for agent_pid in sorted(_windows_agent_roots()):
+        if agent_pid == pid:
+            return False
+        if agent_pid == own_pid or not platform_compat.pid_exists(agent_pid):
+            continue
+        # shortcut: two process-table snapshots per live agent runtime; one
+        # shared walk of the peer's ancestry would be cheaper with many agents.
+        under = platform_compat.process_descendant_identities(agent_pid, candidate_pids={pid})
+        if under != []:
+            return False
+    return True
+
+
+def _windows_agent_roots() -> set[int]:
+    """Every process this gateway runs agent-controlled code in, from its own memory.
+
+    Agent runtime roots recorded at spawn, the pids shielded from the orphan
+    sweep, and live script cron children (a cron body is agent-writable, so a
+    script cron is refused the owner token on every platform).
+    """
+    from kiro_crew import cron_script_procs
+    from kiro_crew.session_pid_tracking import _protected_pids, live_agent_roots
+
+    crons = {
+        proc.pid for proc in tuple(cron_script_procs._RUNNING_PROCS.values()) if proc.poll() is None
+    }
+    return set(live_agent_roots()) | _protected_pids() | crons
 
 
 def _gateway_spawned_app_backend(pid: int) -> str | None:

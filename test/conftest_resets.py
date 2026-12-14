@@ -73,6 +73,19 @@ def _no_host_posture_published(_floor_monkeypatch):
 
 
 @per_test_guard
+def _no_recorded_agent_roots(_floor_monkeypatch):
+    """No test inherits the agent roots an earlier test's spawn tracking recorded.
+
+    ``session_pid_tracking._AGENT_ROOTS`` holds every root ``_track_session_pid``
+    saw, and the Windows owner-token check walks those roots, so a synthetic root
+    left by one test would change another test's admission.
+    """
+    from kiro_crew import session_pid_tracking
+
+    _floor_monkeypatch.setattr(session_pid_tracking, "_AGENT_ROOTS", {})
+
+
+@per_test_guard
 def _small_default_host(_floor_monkeypatch):
     """Size every ``"auto"`` start limit from a fixed small host, not this machine.
 
